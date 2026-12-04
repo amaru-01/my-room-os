@@ -48,3 +48,9 @@ graphify-out/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Planning docs (kept local)
+PLAN.md
+DESIGN.md
+ROADMAP-RUST.md
+docs/
