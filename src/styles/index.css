@@ -175,3 +175,123 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* ───────────────────────── Primitives (DESIGN §4.2–4.8, §6.3 C7/C8) ────── */
+@layer components {
+  /* C8 press physics: useElevation sets --elev and data-pressed; scale rides along. */
+  .neu-press {
+    transition:
+      --elev 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 200ms ease;
+  }
+  .neu-press[data-pressed] {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+
+  /* C8 tilt + specular sheen. useTilt writes --tilt-x/y and --mx/my. */
+  .surface-tilt {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  .surface-tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(40% 40% at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / var(--sheen)), transparent 70%);
+    opacity: 0;
+    transition: opacity 300ms ease;
+    --sheen: 0.05;
+  }
+  :root[data-scheme="light"] .surface-tilt::after { --sheen: 0.35; }
+  .surface-tilt:hover::after { opacity: 1; }
+
+  /* §4.2 Toggle. */
+  .toggle-tint {
+    background: var(--accent-tint);
+    clip-path: inset(0 100% 0 0 round 9999px);
+    transition: clip-path 260ms cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  .toggle[data-on] .toggle-tint {
+    clip-path: inset(0 0 0 0 round 9999px);
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .toggle-knob {
+    --elev: 0.55;
+    color: var(--text-2);
+    background: var(--surface-hi);
+    box-shadow:
+      -3px -3px 6px var(--shine),
+      3px 4px 8px var(--shade),
+      inset 0 1px 0 var(--rim);
+    transition: background 200ms ease, color 200ms ease;
+  }
+  .toggle[data-on] .toggle-knob {
+    color: var(--accent-on);
+    background: radial-gradient(circle at 35% 30%, var(--accent-hot), var(--accent-light) 70%);
+  }
+  .toggle-halo {
+    box-shadow: 0 2px 18px 2px var(--accent-glow);
+    opacity: 0;
+  }
+  .toggle[data-motion="off"] .toggle-tint,
+  .toggle[data-motion="off"] .toggle-knob { transition: none; }
+
+  /* §4.3 Slider. */
+  .slider-fill {
+    background: linear-gradient(90deg, var(--accent-primary), color-mix(in oklch, var(--accent-primary), var(--accent-light) 30%));
+    box-shadow: 0 2px 8px -2px var(--accent-glow);
+  }
+  .slider-thumb {
+    background-clip: padding-box;
+    transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* §4.4 Segmented. */
+  .segment-pill {
+    background: var(--accent-pill);
+    box-shadow: 0 4px 14px -6px var(--accent-glow), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  /* §4.8 Status badge. */
+  .status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--dot);
+    box-shadow: 0 0 8px color-mix(in oklch, var(--dot) 55%, transparent);
+  }
+  .status-badge[data-tone="live"] { --dot: var(--accent-secondary); }
+  .status-badge[data-tone="ok"] { --dot: var(--success); }
+  .status-badge[data-tone="warn"] { --dot: var(--warning); }
+  .status-badge[data-tone="fault"] { --dot: var(--danger); }
+  .status-badge[data-tone="muted"] { --dot: var(--text-3); }
+  .status-badge[data-tone="muted"] .status-dot { box-shadow: none; }
+  .status-badge[data-pulse] .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--dot);
+    animation: status-pulse 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+
+  /* ── Light engine (DESIGN §4.9, C4/C5) ── */
+  .ambient-spill {
+    filter: blur(48px);
+    mix-blend-mode: screen;
+  }
+  :root[data-scheme="light"] .ambient-spill {
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+  }
+}
+
+@keyframes status-pulse {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.6); opacity: 0; }
+}
