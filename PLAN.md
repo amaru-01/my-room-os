@@ -282,7 +282,7 @@ test('sceneTargets(night) = [wled, desk, audio]', ...);
 > - Device telemetry keeps `activeScene`. Only user commands clear it.
 > - `initialState(now?)` is a function returning a fresh object, with 30 seeded history points per printer so sparklines have a shape.
 
-### Task 5: Transport seam and React binding
+### Task 5: Transport seam and React binding ✅
 
 **Files:** `src/room/transport.ts`, `mockTransport.ts`, `RoomProvider.tsx`, `useRoomState.ts`, `mockTransport.test.ts`, `useRoomState.test.tsx`. Modify `main.tsx`.
 
@@ -311,11 +311,18 @@ Mock behaviour:
 - A tick every `tickMs` (default 2000) emits telemetry: printing 120–260W with progress +1 (at 100 → idle), idle 4–9W, off 0.
 - The tick sets `lastChange.source = 'device'`.
 
-- [ ] **Step 1: Write the failing tests:** send updates the snapshot and notifies once; the tick advances progress (fake timers); dispose stops timers; a selector re-renders only when its slice changes.
-- [ ] **Step 2:** Run `npx vitest run src/room` → FAIL.
-- [ ] **Step 3:** Implement. `main.tsx` creates the transport once and wires `onMoodApplied` → `send({ type: 'wled/setColor', color: mood.primary })`.
-- [ ] **Step 4:** Run `npm test` → PASS.
-- [ ] **Step 5:** Commit `feat(room): RoomTransport seam + mock + hooks`.
+- [x] **Step 1: Write the failing tests:** send updates the snapshot and notifies once; the tick advances progress (fake timers); dispose stops timers; a selector re-renders only when its slice changes.
+- [x] **Step 2:** Run `npx vitest run src/room` → FAIL.
+- [x] **Step 3:** Implement. `main.tsx` creates the transport once and wires `onMoodApplied` → `send({ type: 'wled/setColor', color: mood.primary })`.
+- [x] **Step 4:** Run `npm test` → PASS.
+- [x] **Step 5:** Commit `feat(room): RoomTransport seam + mock + hooks`.
+
+> Done (uncommitted; the user commits). What changed from the steps above:
+> - `createMockTransport` takes one more option, `connectMs` (default 300). Status starts `connecting`, turns `online` after it, and `dispose()` sets `offline`.
+> - Each tick applies both printers' telemetry as one batch and notifies once. A no-op `send` does not notify.
+> - A paused printer reports the idle range (4–9W). An off or tripped printer reports 0W.
+> - `RoomProvider` takes `transport` as a prop. `transport.ts` also exports `LedSubscriber`, the return type of `useLedFrames()`.
+> - A `useRoomState` selector must return existing state (a slice or primitive), never a new object.
 
 ### Task 6: Motion engine
 
