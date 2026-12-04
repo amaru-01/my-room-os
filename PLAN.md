@@ -84,16 +84,16 @@ src/
 
 ---
 
-### Task 1: Scaffold, scheme tokens, elevation recipe
+### Task 1: Scaffold, scheme tokens, elevation recipe ✅
 
 **Files:** `package.json`, `vite.config.ts`, `tsconfig*.json`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/styles/index.css`, `src/test/setup.ts`, `src/App.test.tsx`, `.gitignore`
 
 **Interfaces:**
 - Produces: utilities `bg-canvas`, `bg-surface`, `bg-inset`, `text-1`, `text-2`, `text-3`, `neu-face`, `neu-raised`, `neu-raised-sm`, `neu-flush`, `neu-inset`, `rounded-card`, `rounded-inner`, plus `bg-accent`, `text-accent-text`, `text-accent-on`, `bg-accent-pill`, `bg-accent-tint`, `text-accent-light`, `text-accent-2`. Registered `@property` entries for `--elev`, `--rim-angle`, and all `--accent-*` colours. npm scripts `dev`, `build`, `preview`, `test`.
 
-- [ ] **Step 1:** `git init`. Run `npm create vite@latest . -- --template react-ts`. Then `npm i react@^19.3 react-dom@^19.3 motion @number-flow/react lucide-react @fontsource-variable/plus-jakarta-sans` and `npm i -D tailwindcss @tailwindcss/vite vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event`. Remove the demo assets.
-- [ ] **Step 2:** Add Vitest config (`environment: 'jsdom'`, `setupFiles`, `css: false`) and the script `"test": "vitest run"`. `setup.ts` stubs `matchMedia`, `setPointerCapture`/`releasePointerCapture`, `IntersectionObserver`, `ResizeObserver`, `HTMLCanvasElement.prototype.getContext` (no-op 2D), and `document.startViewTransition = undefined`.
-- [ ] **Step 3:** Write `index.css`:
+- [x] **Step 1:** `git init`. Run `npm create vite@latest . -- --template react-ts`. Then `npm i react@^19.3 react-dom@^19.3 motion @number-flow/react lucide-react @fontsource-variable/plus-jakarta-sans` and `npm i -D tailwindcss @tailwindcss/vite vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event`. Remove the demo assets.
+- [x] **Step 2:** Add Vitest config (`environment: 'jsdom'`, `setupFiles`, `css: false`) and the script `"test": "vitest run"`. `setup.ts` stubs `matchMedia`, `setPointerCapture`/`releasePointerCapture`, `IntersectionObserver`, `ResizeObserver`, `HTMLCanvasElement.prototype.getContext` (no-op 2D), and `document.startViewTransition = undefined`.
+- [x] **Step 3:** Write `index.css`:
   - `@import "tailwindcss"` and the font import.
   - Raw tokens for `:root[data-scheme=dark]` and `:root[data-scheme=light]`, exactly as DESIGN §1.1.
   - `@theme inline` bridges for every token.
@@ -102,9 +102,11 @@ src/
   - Canvas background: `--canvas` with a vignette to `--canvas-pool` at the edges and bottom.
   - `color-scheme` per scheme and `:focus-visible` rules.
   - `::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }`
-- [ ] **Step 4:** Write the failing smoke test: `render(<App/>)` → `getByRole('main')`. Run `npm test` → FAIL.
-- [ ] **Step 5:** Render a `main` that contains one `neu-face neu-raised rounded-card` block and one `neu-inset` track. Run `npm test` (PASS) and `npm run build` (0). In `npm run dev`, set `document.documentElement.dataset.scheme` to dark, then light, and check both read as neumorphic.
-- [ ] **Step 6:** Commit `chore: scaffold + scheme tokens + elevation recipe`.
+- [x] **Step 4:** Write the failing smoke test: `render(<App/>)` → `getByRole('main')`. Run `npm test` → FAIL.
+- [x] **Step 5:** Render a `main` that contains one `neu-face neu-raised rounded-card` block and one `neu-inset` track. Run `npm test` (PASS) and `npm run build` (0). In `npm run dev`, set `document.documentElement.dataset.scheme` to dark, then light, and check both read as neumorphic.
+- [x] **Step 6:** Commit `chore: scaffold + scheme tokens + elevation recipe`.
+
+> Done in `73070f8`. What changed from the steps above: `npm test` runs `node scripts/vitest.mjs run`, which fixes the lowercase Windows drive-letter double-load. Vitest globals are off, so tests import `{ expect, test }` from `vitest`.
 
 ### Task 2: Colour math and token derivation
 

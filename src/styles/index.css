@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Registered properties ─────────────────────────
+   --elev drives the whole elevation recipe (DESIGN §1.3). Accent colours are
+   registered so mood changes interpolate (DESIGN §6.3 C2). Initial values are
+   the Obsidian Violet defaults; ThemeContext overwrites them at runtime. */
+@property --elev { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --rim-angle { syntax: "<angle>"; inherits: false; initial-value: 135deg; }
+@property --accent-primary { syntax: "<color>"; inherits: true; initial-value: #8c6bf9; }
+@property --accent-light { syntax: "<color>"; inherits: true; initial-value: #c9b4fe; }
+@property --accent-hot { syntax: "<color>"; inherits: true; initial-value: #f0ecfd; }
+@property --accent-secondary { syntax: "<color>"; inherits: true; initial-value: #60c8fa; }
+@property --accent-glow { syntax: "<color>"; inherits: true; initial-value: rgb(140 107 249 / 0.6); }
+@property --accent-tint { syntax: "<color>"; inherits: true; initial-value: #211e46; }
+@property --accent-pill { syntax: "<color>"; inherits: true; initial-value: #7960b9; }
+@property --accent-text { syntax: "<color>"; inherits: true; initial-value: #9b7eeb; }
+@property --accent-on { syntax: "<color>"; inherits: true; initial-value: #0b0b10; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: rgb(140 107 249 / 0.14); }
+
+/* ───────────────────────── Scheme tokens (DESIGN §1.1, §2.3) ───────────── */
+:root,
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --canvas: #1c202b;
+  --canvas-pool: #0f1219;
+  --surface: #1d212c;
+  --surface-hi: #252935;
+  --surface-bevel: #353b4b;
+  --surface-lo: #171a23;
+  --rim: rgb(255 255 255 / 0.13);
+  --inset: #13161f;
+  --shade: rgb(4 6 11 / 0.78);
+  --shine: rgb(52 58 76 / 0.35);
+  --hairline: rgb(255 255 255 / 0.06);
+  --text-1: #eceef4;
+  --text-2: #a4a9ba;
+  --text-3: #8a90a2;
+  --success: #58f3d3;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --canvas: #e4e8f0;
+  --canvas-pool: #cdd3df;
+  --surface: #e6eaf1;
+  --surface-hi: #f3f5f9;
+  --surface-bevel: #ffffff;
+  --surface-lo: #d9dee8;
+  --rim: rgb(255 255 255 / 0.95);
+  --inset: #d6dbe5;
+  --shade: rgb(140 152 178 / 0.55);
+  --shine: rgb(255 255 255 / 0.92);
+  --hairline: rgb(30 40 70 / 0.08);
+  --text-1: #1c2030;
+  --text-2: #475066;
+  --text-3: #5e6579;
+  --success: #0e9f83;
+  --warning: #b45309;
+  --danger: #c2283b;
+  /* Pre-JS light defaults; deriveTokens() (Task 2) replaces these. */
+  --accent-glow: rgb(140 107 249 / 0.33);
+  --accent-tint: color-mix(in oklch, #8c6bf9 22%, #d6dbe5);
+  --accent-pill: color-mix(in oklch, #8c6bf9 72%, #d6dbe5);
+  --accent-text: #5b3fd1;
+}
+
+/* ───────────────────────── Tailwind bridge ─────────────────────────────── */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-canvas-pool: var(--canvas-pool);
+  --color-surface: var(--surface);
+  --color-surface-hi: var(--surface-hi);
+  --color-surface-lo: var(--surface-lo);
+  --color-inset: var(--inset);
+  --color-hairline: var(--hairline);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-light: var(--accent-light);
+  --color-accent-hot: var(--accent-hot);
+  --color-accent-2: var(--accent-secondary);
+  --color-accent-glow: var(--accent-glow);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-pill: var(--accent-pill);
+  --color-accent-text: var(--accent-text);
+  --color-accent-on: var(--accent-on);
+  --color-accent-soft: var(--accent-soft);
+
+  --radius-card: 30px;
+  --radius-inner: 18px;
+}
+
+/* text-1/2/3 read the scheme text tokens directly (no bg-1 etc. side effects). */
+@utility text-1 { color: var(--text-1); }
+@utility text-2 { color: var(--text-2); }
+@utility text-3 { color: var(--text-3); }
+
+/* ───────────────────────── Face recipe (DESIGN §1.2) ───────────────────── */
+@utility neu-face {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in oklch, var(--surface-bevel) 55%, transparent) 0%, transparent 38%),
+    linear-gradient(160deg, var(--surface-hi) 0%, var(--surface) 42%, var(--surface-lo) 100%);
+}
+
+/* ───────────────────────── Elevation recipe (DESIGN §1.3) ──────────────────
+   Outer and inset layers are always both declared and scaled by --elev, so
+   raised ⇄ pressed ⇄ inset morph continuously. Utilities only set --elev, so
+   variants like `active:neu-flush` work. */
+@layer components {
+  .neu,
+  .neu-raised,
+  .neu-raised-sm,
+  .neu-flush,
+  .neu-inset {
+    --up: max(var(--elev), 0);
+    --down: max(calc(var(--elev) * -1), 0);
+    box-shadow:
+      calc(-8px * var(--up)) calc(-8px * var(--up)) calc(18px * var(--up)) var(--shine),
+      calc(10px * var(--up)) calc(14px * var(--up)) calc(28px * var(--up)) var(--shade),
+      inset 0 calc(1px * var(--up)) 0 var(--rim),
+      inset calc(1px * var(--up)) 0 0 var(--rim),
+      inset calc(5px * var(--down)) calc(5px * var(--down)) calc(10px * var(--down)) var(--shade),
+      inset calc(-3px * var(--down)) calc(-3px * var(--down)) calc(8px * var(--down)) var(--shine);
+    transition: --elev 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@utility neu-raised { --elev: 1; }
+@utility neu-raised-sm { --elev: 0.55; }
+@utility neu-flush { --elev: 0; }
+@utility neu-inset {
+  --elev: -1;
+  background: var(--inset);
+}
+
+/* ───────────────────────── Base ────────────────────────────────────────── */
+@layer base {
+  html {
+    background-color: var(--canvas-pool);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--text-1);
+    /* Canvas with a vignette pooling toward the edges and bottom (DESIGN §1). */
+    background:
+      radial-gradient(130% 85% at 50% 28%, var(--canvas) 58%, var(--canvas-pool) 100%) fixed,
+      var(--canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* Scheme switch uses a circular clip reveal (DESIGN §6.3 C1); disable the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
