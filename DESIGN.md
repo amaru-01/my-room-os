@@ -127,14 +127,16 @@ Rule: never put raised on raised without an inset or flush layer between them.
 | Variable | Derivation | Matches ref |
 |---|---|---|
 | `--accent-primary` | mood.primary | `#8C6BF9` thumb, slider fill |
-| `--accent-light` | OKLCH mix primary → white 58% | `#C9B4FE` toggle knob |
+| `--accent-light` | OKLCH mix primary → white 52%, primary hue held | `#C9B4FE` toggle knob |
 | `--accent-hot` | OKLCH mix primary → white 88% | `#F0ECFD` arc core |
 | `--accent-secondary` | mood.secondary, else primary hue −55° (ref: violet 254° → sky 199°) | `#60C8FA` status |
 | `--accent-glow` | `color-mix(in oklch, primary {glow×100}%, transparent)` | arc and knob halo |
-| `--accent-tint` | `color-mix(in oklch, primary 22%, var(--inset))` | `#211E46` ON track, `#1F2037` dock well |
-| `--accent-pill` | `color-mix(in oklch, primary 72%, var(--inset))` | `#7960B9` active segment |
+| `--accent-tint` | OKLCH mix primary 22% into `--inset`, primary hue held | `#211E46` ON track, `#1F2037` dock well |
+| `--accent-pill` | OKLCH mix primary 78% into `--inset`, primary hue held | `#7960B9` active segment |
 | `--accent-text` | primary, lightness moved until ≥ 4.5:1 on `--surface` (lighter in dark, darker in light) | `#9B7EEB` name |
 | `--accent-on` | `#0B0B10` or `#FFFFFF`, whichever has more contrast on `--accent-pill` | segment label |
+
+"Primary hue held" means only lightness and chroma are interpolated in OKLCH; the hue stays the primary's. An accent lighting a neutral surface keeps its own hue. Plain `color-mix(in oklch)` drifts toward the inset's blue, which the reference does not show. These ratios measure ΔE(OKLab) ≤ 0.04 against the sampled tones (tint 0.037, pill 0.035, light 0.018). `deriveTokens()` resolves all of them to hex, so CSS never re-mixes them.
 | `--accent-soft` | `color-mix(in oklch, primary 14%, transparent)` | hover wash |
 
 Tailwind bridge: `@theme inline { --color-accent: var(--accent-primary); --color-accent-light: var(--accent-light); … }` for every variable above.

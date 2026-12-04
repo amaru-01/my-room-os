@@ -108,7 +108,7 @@ src/
 
 > Done in `73070f8`. What changed from the steps above: `npm test` runs `node scripts/vitest.mjs run`, which fixes the lowercase Windows drive-letter double-load. Vitest globals are off, so tests import `{ expect, test }` from `vitest`.
 
-### Task 2: Colour math and token derivation
+### Task 2: Colour math and token derivation ✅
 
 **Files:** `src/theme/color.ts`, `src/theme/color.test.ts`
 
@@ -121,7 +121,7 @@ src/
   - `SURFACE: Record<Scheme, Hex> = { dark: '#1d212c', light: '#e6eaf1' }`, `INSET: Record<Scheme, Hex> = { dark: '#13161f', light: '#d6dbe5' }`
   - `deriveTokens(m: Mood, scheme: Scheme): AccentTokens`, which returns the 10 variables of DESIGN §2.1. `--accent-tint` and `--accent-pill` are resolved to hex with `mixOklch` against `INSET[scheme]`, so contrast can be checked. Light scheme multiplies glow by 0.55.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 test('parseHex', () => {
@@ -150,14 +150,20 @@ test('light scheme softens glow', () => {
 
 Note: the "derived secondary" test uses a mood with `secondary` removed. If `--accent-on` cannot reach 4.5:1 on some pill, darken (dark scheme) or lighten (light scheme) `--accent-pill` in 0.03 L steps until it does.
 
-- [ ] **Step 2:** Run `npx vitest run src/theme/color.test.ts` → FAIL.
-- [ ] **Step 3:** Implement. OKLab/OKLCH conversions are inline (Ottosson). No colour library.
-- [ ] **Step 4:** Run the same command → PASS.
-- [ ] **Step 5:** Commit `feat(theme): colour math + scheme-aware accent tokens`.
+- [x] **Step 2:** Run `npx vitest run src/theme/color.test.ts` → FAIL.
+- [x] **Step 3:** Implement. OKLab/OKLCH conversions are inline (Ottosson). No colour library.
+- [x] **Step 4:** Run the same command → PASS.
+- [x] **Step 5:** Commit `feat(theme): colour math + scheme-aware accent tokens`.
+
+> Done (uncommitted; the user commits). What changed from the steps above:
+> - `Mood`, `PRESETS` and `DEFAULT_MOOD` were created early in `src/theme/moods.ts`, because the Task 2 tests import them. Task 3 extends that file rather than creating it.
+> - `mixOklch(a, b, t, hue?)` takes an optional `'keep-a'` mode. Tint, pill and light hold the primary's hue, with ratios retuned to 22 / 78 / 52 % (DESIGN §2.1 updated). Each lands within ΔE(OKLab) 0.04 of the reference.
+> - New export: `deltaEOk(a, b)`, for Task 13's fidelity check.
+> - When neither label colour reaches 4.5:1, `--accent-pill` moves away from its label colour (darker under white, lighter under near-black) rather than following the scheme direction.
 
 ### Task 3: Appearance state, ThemeContext, pre-paint
 
-**Files:** `src/theme/moods.ts`, `storage.ts`, `prepaint.entry.ts`, `appearanceScript.ts`, `ThemeContext.tsx`, `storage.test.ts`, `ThemeContext.test.tsx`. Modify `vite.config.ts`, `index.html`, `main.tsx`.
+**Files:** `src/theme/moods.ts` (exists from Task 2; extend), `storage.ts`, `prepaint.entry.ts`, `appearanceScript.ts`, `ThemeContext.tsx`, `storage.test.ts`, `ThemeContext.test.tsx`. Modify `vite.config.ts`, `index.html`, `main.tsx`.
 
 **Interfaces:**
 - Consumes: Task 2.
