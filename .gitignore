@@ -1,1 +1,50 @@
+# Reference images (kept local)
 design-refs/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+
+# Tests and verification
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+fidelity-out/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Python (scripts/fidelity.py)
+__pycache__/
+*.pyc
+.venv/
+
+# Rust hub (Phase 2)
+/hub/target/
+
+# Agent scratch
+.superpowers/
+graphify-out/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
