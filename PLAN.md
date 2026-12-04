@@ -208,7 +208,7 @@ test('OS scheme change is followed only while schemePref is null', ...);
 > - Storage is written only after a user change. A first visit stays on "follow OS" until the toggle is used.
 > - `src/test/setup.ts` calls `cleanup()` in `afterEach`, because Testing Library can't register auto-cleanup with Vitest globals off.
 
-### Task 4: Room model, reducer, scenes
+### Task 4: Room model, reducer, scenes ✅
 
 **Files:** `src/room/types.ts`, `initialState.ts`, `reducer.ts`, `scenes.ts`, `reducer.test.ts`, `scenes.test.ts`
 
@@ -253,7 +253,7 @@ Scene contents:
 
 Initial state: WLED on 72% aurora `#8c6bf9` speed 50. Desk on, bias 70. p1 printing 38% at 142W. p2 idle at 6W. Cutoff armed with limit 300. Audio on, volume 60.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 test('brightness clamps/rounds', () => { /* 140→100, -3→0, 41.6→42 */ });
@@ -269,10 +269,18 @@ test('all-off never touches printers', ...);
 test('sceneTargets(night) = [wled, desk, audio]', ...);
 ```
 
-- [ ] **Step 2:** Run `npx vitest run src/room` → FAIL.
-- [ ] **Step 3:** Implement as a pure reducer.
-- [ ] **Step 4:** Run the same command → PASS.
-- [ ] **Step 5:** Commit `feat(room): typed state, reducer, scenes`.
+- [x] **Step 2:** Run `npx vitest run src/room` → FAIL.
+- [x] **Step 3:** Implement as a pure reducer.
+- [x] **Step 4:** Run the same command → PASS.
+- [x] **Step 5:** Commit `feat(room): typed state, reducer, scenes`.
+
+> Done (uncommitted; the user commits). What changed from the steps above:
+> - `types.ts` also exports `Scene`, `DeviceKey`, `SliderMode` and `ChangeSource`. `sceneTargets` returns `DeviceKey[]`.
+> - A tripped printer is latched. Telemetry and disarming never clear it; only `printer/setPower` on resets it to `idle`. "Over the limit" means watts > `limitW`.
+> - `wled/setPower` on at brightness 0 wakes the strip at 50.
+> - Non-finite values and invalid hex colours are no-ops, returning the same reference.
+> - Device telemetry keeps `activeScene`. Only user commands clear it.
+> - `initialState(now?)` is a function returning a fresh object, with 30 seeded history points per printer so sparklines have a shape.
 
 ### Task 5: Transport seam and React binding
 
