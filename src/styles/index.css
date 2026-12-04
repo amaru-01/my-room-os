@@ -289,6 +289,121 @@
     opacity: 0.4;
     mix-blend-mode: multiply;
   }
+
+  /* ── Device cards (DESIGN §4.6, C7, C11, C12) ── */
+  .device-icon {
+    color: var(--text-2);
+    transition: color 260ms cubic-bezier(0.6, 0, 0.9, 0.4), filter 260ms cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  .device-card[data-on] .device-icon {
+    color: var(--accent-light);
+    filter: drop-shadow(0 0 6px var(--accent-glow));
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Emitted light cone below a lamp's icon (the ref's lamp). */
+  .light-cone {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    width: 64px;
+    height: 56px;
+    translate: -50% 0;
+    pointer-events: none;
+    background: radial-gradient(60% 100% at 50% 0%, var(--accent-glow), transparent 75%);
+    clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+    opacity: 0;
+    transition: opacity 400ms cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  .device-card[data-on] .light-cone {
+    opacity: 1;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .device-card[data-motion="calm"] .light-cone,
+  .device-card[data-motion="off"] .light-cone,
+  .device-card[data-motion="off"] .device-icon { transition: none; }
+
+  .sparkline path {
+    stroke: var(--accent-secondary);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .sparkline[data-motion="full"] path { transition: d 400ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  .swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  .swatch-dot {
+    box-shadow: inset 0 0 0 2px var(--hairline);
+    transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .swatch-dot--on {
+    scale: 1.12;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-text);
+  }
+
+  /* C11 trip: shake x ±4px three times in 320ms, danger ring pulses. */
+  .device-card[data-anim="trip"] { animation: card-trip 320ms linear; }
+  .trip-ring-el {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--danger), 0 0 18px var(--danger);
+    opacity: 0;
+    animation: trip-ring 450ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+  }
+  .trip-ring-el[data-pulses="2"] { animation-iteration-count: 2; }
+  .badge-flip--on { animation: badge-flip 360ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: 50% 50%; }
+
+  .progress-fill { background: var(--accent-primary); }
+  .progress[data-shimmer]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--accent-hot) 55%, transparent), transparent);
+    translate: -100% 0;
+    animation: progress-shimmer 2.4s linear infinite;
+  }
+
+  /* Settings (Task 12). C13: preset arcs sweep in once on Full; the custom swatch fills like liquid; bad hex shakes. */
+  .mood-arc path { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .mood-arc-track { stroke: var(--hairline); }
+  .mood-arc[data-motion="full"] .mood-arc-fill {
+    stroke-dasharray: 1;
+    animation: arc-sweep 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .mood-tile:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  .custom-swatch[data-motion="full"] .custom-swatch-fill { transition: background-color 400ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .custom-swatch[data-motion="calm"] .custom-swatch-fill { transition: background-color 200ms linear; }
+  .hex-field { outline: none; }
+  .hex-field:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  .hex-field--error { box-shadow: inset 0 0 0 2px var(--danger); }
+  .hex-field[data-shake] { animation: card-trip 320ms linear; }
+  .hex-error { color: var(--danger); }
+}
+
+@keyframes card-trip {
+  0%, 100% { translate: 0 0; }
+  16.6% { translate: -4px 0; }
+  33.3% { translate: 4px 0; }
+  50% { translate: -4px 0; }
+  66.6% { translate: 4px 0; }
+  83.3% { translate: -4px 0; }
+}
+@keyframes trip-ring {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes badge-flip {
+  from { transform: perspective(200px) rotateX(90deg); opacity: 0; }
+  to { transform: perspective(200px) rotateX(0); opacity: 1; }
+}
+@keyframes arc-sweep {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes progress-shimmer {
+  to { translate: 100% 0; }
 }
 
 @keyframes status-pulse {

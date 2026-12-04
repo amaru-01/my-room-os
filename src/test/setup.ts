@@ -5,6 +5,16 @@ import { afterEach, vi } from 'vitest'
 // Vitest globals are off, so Testing Library cannot register its own auto-cleanup.
 afterEach(() => cleanup())
 
+// jsdom never upgrades NumberFlow's custom element, so its update path (`el.willUpdate`) throws on re-render.
+// Stub it with the same tag and plain text; the real component is exercised in the browser.
+vi.mock('@number-flow/react', async () => {
+  const { createElement } = await import('react')
+  return {
+    default: ({ value, suffix = '' }: { value: number; suffix?: string }) =>
+      createElement('number-flow-react', null, `${value}${suffix}`),
+  }
+})
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   configurable: true,

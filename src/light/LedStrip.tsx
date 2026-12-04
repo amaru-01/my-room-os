@@ -5,6 +5,7 @@ import { useFrame } from '../motion/frameLoop'
 import { useMotionLevel, type MotionLevel } from '../motion/useMotionLevel'
 import { useLedFrames, useRoomState } from '../room/useRoomState'
 import { cx } from '../ui/cx'
+import { syncGain } from './audio'
 import { renderEffect } from './effects'
 
 const BEAD_PX = 6
@@ -14,6 +15,7 @@ const FPS: Record<MotionLevel, number> = { full: 60, calm: 15, off: 0 }
 
 export function LedStrip({ count = 60, className }: { count?: number; className?: string }) {
   const wled = useRoomState((s) => s.wled)
+  const audio = useRoomState((s) => s.audio)
   const leds = useLedFrames()
   const level = useMotionLevel()
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -36,7 +38,10 @@ export function LedStrip({ count = 60, className }: { count?: number; className?
       n = Math.floor(real.current.length / 3)
     } else {
       if (buf.current.length !== count * 3) buf.current = new Uint8ClampedArray(count * 3)
-      renderEffect(buf.current, { ...wled, t, n: count })
+      // C12 Light sync: the strip pulses with the bass (Full only; Calm has no ambient loops).
+      const sync = level === 'full' && audio.on && audio.lightSync
+      const brightness = sync ? Math.round(wled.brightness * syncGain(t, audio.volume)) : wled.brightness
+      renderEffect(buf.current, { ...wled, brightness, t, n: count })
       rgb = buf.current
       n = count
     }

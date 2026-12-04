@@ -22,8 +22,12 @@ function subscribe(onChange: () => void): () => void {
 const getOsReduced = () => window.matchMedia(QUERY).matches
 const getServerOsReduced = () => false
 
+/** True while the OS asks for reduced motion. */
+export function useOsReducedMotion(): boolean {
+  return useSyncExternalStore(subscribe, getOsReduced, getServerOsReduced)
+}
+
 export function useMotionLevel(): MotionLevel {
   const { motionPref } = useTheme()
-  const osReduced = useSyncExternalStore(subscribe, getOsReduced, getServerOsReduced)
-  return resolveMotionLevel(motionPref, osReduced)
+  return resolveMotionLevel(motionPref, useOsReducedMotion())
 }

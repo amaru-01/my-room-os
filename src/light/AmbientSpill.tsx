@@ -8,6 +8,7 @@ import { easeCurve } from '../motion/springs'
 import { useMotionLevel } from '../motion/useMotionLevel'
 import { useRoomState } from '../room/useRoomState'
 import { cx } from '../ui/cx'
+import { syncGain } from './audio'
 import { ambientParams, rotateHue } from './effects'
 
 const SCALE = 0.5
@@ -16,6 +17,7 @@ const PEAK_ALPHA = 0.55
 
 export function AmbientSpill({ className }: { className?: string }) {
   const wled = useRoomState((s) => s.wled)
+  const audio = useRoomState((s) => s.audio)
   const level = useMotionLevel()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   /** 0–1 power envelope: drains over 600ms when the strip turns off. */
@@ -28,7 +30,9 @@ export function AmbientSpill({ className }: { className?: string }) {
     if (!canvas || !ctx) return
     // Envelope carries power; params carry colour and effect modulation.
     const p = ambientParams({ ...wled, on: true }, live ? t : 0)
-    paint(ctx, canvas.width, canvas.height, p, env.get(), live ? t : 0, wled.effect === 'aurora')
+    // C12 Light sync: the spill pulses with the bass.
+    const gain = live && audio.on && audio.lightSync ? syncGain(t, audio.volume) : 1
+    paint(ctx, canvas.width, canvas.height, p, env.get() * gain, live ? t : 0, wled.effect === 'aurora')
     const host = canvas.parentElement
     if (host) {
       if (live && wled.effect === 'chase' && wled.on) host.style.setProperty('--rim-angle', `${p.rimAngle}deg`)
