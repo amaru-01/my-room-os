@@ -19,3 +19,9 @@ export const ease = {
 } as const
 
 export type SpringName = keyof typeof springs
+
+/** The same curves as cubic-bezier arrays, for Motion's JS `animate` / `transition.ease`. */
+export const easeCurve = {
+  light: [0.2, 0.8, 0.2, 1],
+  powerDown: [0.6, 0, 0.9, 0.4],
+} as const satisfies Record<keyof typeof ease, readonly [number, number, number, number]>

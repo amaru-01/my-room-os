@@ -243,7 +243,8 @@ Well in `--inset` with `neu-inset`. The active pill is `--accent-pill` with `--a
 
 - **Mobile dock:** a floating `neu-raised` pill with 16px insets and bottom offset `max(16px, env(safe-area-inset-bottom))`, height 78. The active item sits in a 54px `--accent-tint` inset well (matches ref `#1F2037`), with the icon in `--accent-primary` + glow and a 4px dot below.
 - **Desktop rail (≥1024):** 76px wide, sticky. Icons with tooltips, and the same active treatment.
-- **Routes:** `#/`, `#/scenes`, `#/devices`, `#/settings`, in the order Home, Scenes, Devices, Settings.
+- **Routes:** `#/`, `#/devices`, `#/scenes`, `#/settings`, in the order Home, Devices, Scenes, Settings (matches the reference dock). Icons (lucide): `House`, `MonitorSmartphone`, `Sparkles`, `Settings`. Labels are always visible.
+- **Fault dot:** while any printer is tripped, the Devices item shows a 6px `--danger` dot at the icon's top-right, and its accessible name becomes "Devices, 1 fault" ("N faults" for more). The dot is not the only signal: the Devices view and the Home subline also name the fault (§7, §8).
 
 ### 4.8 Status badge
 

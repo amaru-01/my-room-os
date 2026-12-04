@@ -7,7 +7,10 @@ import { useMotionLevel } from './useMotionLevel'
 const { stiffness, damping } = springs.soft
 
 /** Sets --tilt-x / --tilt-y (deg) and --mx / --my (%) on the element through springs, with no re-renders. */
-export function useTilt(ref: RefObject<HTMLElement | null>, { max = 3 }: { max?: number } = {}): void {
+export function useTilt(
+  ref: RefObject<HTMLElement | null>,
+  { max = 3, enabled = true }: { max?: number; enabled?: boolean } = {},
+): void {
   const level = useMotionLevel()
   const tiltX = useSpring(0, { stiffness, damping })
   const tiltY = useSpring(0, { stiffness, damping })
@@ -16,7 +19,7 @@ export function useTilt(ref: RefObject<HTMLElement | null>, { max = 3 }: { max?:
 
   useEffect(() => {
     const el = ref.current
-    if (!el || level !== 'full' || !window.matchMedia('(pointer: fine)').matches) return
+    if (!el || !enabled || level !== 'full' || !window.matchMedia('(pointer: fine)').matches) return
 
     const unsubs = [
       tiltX.on('change', (v) => el.style.setProperty('--tilt-x', `${v}deg`)),
@@ -51,5 +54,5 @@ export function useTilt(ref: RefObject<HTMLElement | null>, { max = 3 }: { max?:
       for (const p of ['--tilt-x', '--tilt-y', '--mx', '--my']) el.style.removeProperty(p)
       leave()
     }
-  }, [ref, level, max, tiltX, tiltY, mx, my])
+  }, [ref, enabled, level, max, tiltX, tiltY, mx, my])
 }

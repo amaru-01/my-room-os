@@ -18,7 +18,8 @@
 - Colours come only from DESIGN §1.1 scheme tokens and §2.1 accent variables. Components contain no raw hex.
 - Shadows come only from the `--elev` recipe (DESIGN §1.3) via `neu-*` utilities.
 - Breakpoints: `<768` mobile, `768–1023` centred (max-w 640), `≥1024` bento deck (max-w 1200).
-- Nav order: Home, Scenes, Devices, Settings. Routes `#/`, `#/scenes`, `#/devices`, `#/settings`.
+- Nav order: Home, Devices, Scenes, Settings (matches the reference dock). Routes `#/`, `#/devices`, `#/scenes`, `#/settings`. Icons (lucide): `House`, `MonitorSmartphone`, `Sparkles`, `Settings`.
+- The Devices nav item shows a fault dot while any printer is `tripped`. Its accessible name becomes "Devices, 1 fault" ("N faults" for more).
 - Storage key: `amaru-room-os:appearance:v1`.
 - Value ranges: brightness, bias, volume, and speed are integers 0–100. Watts are integers ≥ 0.
 - UI imports device state only from `src/room/useRoomState.ts`. Only `main.tsx` constructs a transport.
@@ -369,7 +370,7 @@ test('circularReveal skips running transition when re-invoked', ...); // stub st
 > - `useElevation` returns a callback ref. It also releases on `pointerleave` and sets `data-pressed` while pressed, so Task 7 can add the 0.97 scale in CSS.
 > - `useTilt` has no test; it is checked visually in Task 7/10.
 
-### Task 7: UI primitives with micro-motion
+### Task 7: UI primitives with micro-motion ✅
 
 **Files:** `src/ui/*.tsx`, `src/ui/primitives.test.tsx`
 
@@ -385,7 +386,7 @@ test('circularReveal skips running transition when re-invoked', ...); // stub st
   - `Num({ value; suffix?; className? })` wraps `NumberFlow`. It renders plain text when the level is `off`, and keeps an `sr-only` value for screen readers.
   - `LiveAnnouncerProvider`, `useAnnounce()`
 
-- [ ] **Step 1: Write the failing tests (semantics + motion gating)**
+- [x] **Step 1: Write the failing tests (semantics + motion gating)**
 
 ```tsx
 test('Toggle role=switch toggles', ...);
@@ -396,12 +397,22 @@ test('Num renders plain text when motion level is off', ...);
 test('StatusBadge pulse disabled unless level=full', ...);
 ```
 
-- [ ] **Step 2:** Run `npx vitest run src/ui` → FAIL.
-- [ ] **Step 3:** Implement per DESIGN §4.2–4.8 and §6.3 C7/C8.
-- [ ] **Step 4:** Run the same command → PASS.
-- [ ] **Step 5:** Commit `feat(ui): neumorphic primitives with micro-motion`.
+- [x] **Step 2:** Run `npx vitest run src/ui` → FAIL.
+- [x] **Step 3:** Implement per DESIGN §4.2–4.8 and §6.3 C7/C8.
+- [x] **Step 4:** Run the same command → PASS.
+- [x] **Step 5:** Commit `feat(ui): neumorphic primitives with micro-motion`.
 
-### Task 8: Light engine (LED preview + ambient spill)
+> Done (uncommitted; the user commits). What changed from the steps above:
+> - Every primitive also takes an optional `className`. `Surface` `as` accepts `div | section | article | li | header | aside`.
+> - `IconButton`: a hold fires once, repeats every 120ms after a 400ms delay, and stops on release, cancel or leave. The click after a pointer press does not fire again. `active` renders `aria-pressed`.
+> - `Toggle`: `iconOn`/`iconOff` are ReactNodes. Calm keeps the spring and a plain fade. Off is instant.
+> - `Slider`: the default display and `aria-valuetext` are `${v}%`; `format` overrides both. The fill is clipped with `clip-path` (no width changes).
+> - `Segmented`: options are `{ value, label, icon? }`; `T` is inferred from `value`. In `grid-2x2`, Up/Down move by a row. Home/End work and the arrows wrap.
+> - `StatusBadge` sets `data-tone` and, when pulsing, `data-pulse`. `LiveAnnouncerProvider` is a single `role="status"` region debounced to 500ms; `useAnnounce` throws outside it. Task 11 must mount it.
+> - Task 6 additions: `useTilt(ref, { max, enabled })` and `easeCurve` (cubic-bezier arrays for Motion).
+> - Checked visually in the dark scheme at 420px, then the scratch page was deleted.
+
+### Task 8: Light engine (LED preview + ambient spill) ✅
 
 **Files:** `src/light/effects.ts`, `effects.test.ts`, `LedStrip.tsx`, `AmbientSpill.tsx`
 
@@ -413,7 +424,7 @@ test('StatusBadge pulse disabled unless level=full', ...);
   - `<LedStrip count={60} className? />` is a canvas: beads plus an additive bloom pass. If `useLedFrames()` returns a subscriber, it draws those real frames; otherwise it calls `renderEffect`. Frame rate follows the level (full 60, calm 15, off = a single static frame).
   - `<AmbientSpill />` is a 0.5-scale canvas behind the hero card with CSS blur. It writes `--rim-angle` for chase. No React state per frame.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const P = { effect: 'solid', color: '#8c6bf9', brightness: 100, speed: 50, on: true, t: 0, n: 10 } as const;
@@ -425,10 +436,12 @@ test('aurora is deterministic for the same t', ...);
 test('ambientParams intensity tracks brightness and drains to 0 when off', ...);
 ```
 
-- [ ] **Step 2:** Run `npx vitest run src/light` → FAIL.
-- [ ] **Step 3:** Implement. Effect maths are pure functions of `t`, so Phase 2 can swap in real `lv` frames.
-- [ ] **Step 4:** Run the same command → PASS.
-- [ ] **Step 5:** Commit `feat(light): LED effect maths, strip preview, ambient spill`.
+- [x] **Step 2:** Run `npx vitest run src/light` → FAIL.
+- [x] **Step 3:** Implement. Effect maths are pure functions of `t`, so Phase 2 can swap in real `lv` frames.
+- [x] **Step 4:** Run the same command → PASS.
+- [x] **Step 5:** Commit `feat(light): LED effect maths, strip preview, ambient spill`.
+
+Done (uncommitted): 10 light tests (6 effect maths + 4 component); full suite 12 files / 136 passed; build 0.
 
 ### Task 9: Hero Rotary Dial
 
@@ -502,7 +515,8 @@ Card contents (compact; `+` = expanded only):
 **Interfaces:**
 - Consumes: all previous tasks.
 - Produces:
-  - `type Route = 'home' | 'scenes' | 'devices' | 'settings'`, `useHashRoute(): [Route, (r) => void]` (unknown → home), `routeIndex(r): number`
+  - `type Route = 'home' | 'devices' | 'scenes' | 'settings'` (this is the nav order), `useHashRoute(): [Route, (r) => void]` (unknown → home), `routeIndex(r): number`
+  - `useFaultCount(): number`: printers with status `tripped`, read through `useRoomState`. `NavDock` shows a `--danger` fault dot on Devices when the count is above 0 and renames it "Devices, N fault(s)".
   - `greetingFor(d: Date)` with boundaries 05/12/17/22
   - `useBoot(): { phase: 'idle' | 'extrude' | 'ignite' | 'done' }`, which runs once per page load and resolves to `done` immediately on `off`.
   - `SplitText({ text; stagger?: 18 })`
@@ -519,7 +533,8 @@ test.each([[4,'Late night'],[5,'Good morning'],[12,'Good afternoon'],[17,'Good e
 ```
 
 ```tsx
-test('nav: four links in order, aria-current moves', ...);
+test('nav: four links in order Home, Devices, Scenes, Settings; aria-current moves', ...);
+test('nav: Devices shows a fault dot and "Devices, 1 fault" when a printer trips', ...);
 test('#/bogus → home', ...);
 test('only one slider named "WLED brightness" at desktop width', ...);
 test('scene applies state immediately even while packets animate', ...);   // state asserted before timers advance

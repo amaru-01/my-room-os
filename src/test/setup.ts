@@ -37,21 +37,24 @@ Object.assign(globalThis, {
   ResizeObserver: NoopObserver,
 })
 
-// No-op 2D context: every method is a stub, every property is writable.
+// No-op 2D context: every method is a stub, every property is writable. Gradient factories return a stub gradient.
+const gradient = { addColorStop: () => undefined }
 const ctx2d = new Proxy(
   {},
   {
     get: (target: Record<string | symbol, unknown>, key) =>
-      key in target ? target[key] : () => undefined,
+      key in target
+        ? target[key]
+        : typeof key === 'string' && /^create\w*Gradient$/.test(key)
+          ? () => gradient
+          : () => undefined,
     set: (target: Record<string | symbol, unknown>, key, value) => {
       target[key] = value
       return true
     },
   },
 )
-HTMLCanvasElement.prototype.getContext = vi.fn(
-  () => ctx2d,
-) as unknown as HTMLCanvasElement['getContext']
+HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx2d) as unknown as HTMLCanvasElement['getContext']
 
 Object.defineProperty(document, 'startViewTransition', {
   writable: true,
