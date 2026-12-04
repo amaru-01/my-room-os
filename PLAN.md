@@ -324,7 +324,7 @@ Mock behaviour:
 > - `RoomProvider` takes `transport` as a prop. `transport.ts` also exports `LedSubscriber`, the return type of `useLedFrames()`.
 > - A `useRoomState` selector must return existing state (a slice or primitive), never a new object.
 
-### Task 6: Motion engine
+### Task 6: Motion engine ✅
 
 **Files:** `src/motion/springs.ts`, `useMotionLevel.ts`, `frameLoop.ts`, `circularReveal.ts`, `useElevation.ts`, `useTilt.ts`, `motion.test.ts(x)`
 
@@ -338,7 +338,7 @@ Mock behaviour:
   - `useElevation(rest: number, pressed = -0.6): { ref; style }`, which drives `--elev` on pointerdown/up/cancel.
   - `useTilt(ref, { max: 3 }): void`, which sets `--tilt-x`, `--tilt-y`, `--mx`, `--my` through Motion values, only on `full` and only for `(pointer: fine)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 test.each([
@@ -355,10 +355,19 @@ test('circularReveal falls back to sync update without the API', async () => {
 test('circularReveal skips running transition when re-invoked', ...); // stub startViewTransition
 ```
 
-- [ ] **Step 2:** Run `npx vitest run src/motion` → FAIL.
-- [ ] **Step 3:** Implement. The reveal animates `document.documentElement.animate({ clipPath: [...] }, { pseudoElement: '::view-transition-new(root)', duration, easing })` after `transition.ready`.
-- [ ] **Step 4:** Run the same command → PASS.
-- [ ] **Step 5:** Commit `feat(motion): levels, frame loop, reveal, elevation, tilt`.
+- [x] **Step 2:** Run `npx vitest run src/motion` → FAIL.
+- [x] **Step 3:** Implement. The reveal animates `document.documentElement.animate({ clipPath: [...] }, { pseudoElement: '::view-transition-new(root)', duration, easing })` after `transition.ready`.
+- [x] **Step 4:** Run the same command → PASS.
+- [x] **Step 5:** Commit `feat(motion): levels, frame loop, reveal, elevation, tilt`.
+
+> Done (uncommitted; the user commits). What changed from the steps above:
+> - `springs` entries are Motion transition objects (`type: 'spring'`). `ease` values are CSS/WAAPI strings.
+> - OS reduced motion caps Full at Calm and never raises Off.
+> - `frameLoop`: the first call after `add` or after a hidden tab resumes gets `dt = 0`. The fps throttle has 8ms of slack, so 15fps lands on every 4th 60Hz frame.
+> - `useFrame(cb, { fps, enabled, ref })` takes the ref in its options. It treats the element as visible until IntersectionObserver reports otherwise.
+> - `circularReveal`: below Full, a call still skips any running reveal. The radius reaches the farthest viewport corner. The old snapshot scales to 0.985 and dims to 0.9 (C1). A reveal superseded before `ready` never animates.
+> - `useElevation` returns a callback ref. It also releases on `pointerleave` and sets `data-pressed` while pressed, so Task 7 can add the 0.97 scale in CSS.
+> - `useTilt` has no test; it is checked visually in Task 7/10.
 
 ### Task 7: UI primitives with micro-motion
 
