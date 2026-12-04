@@ -54,3 +54,6 @@ PLAN.md
 DESIGN.md
 ROADMAP-RUST.md
 docs/
+# Scratch preview (local only)
+preview.html
+src/preview.tsx
