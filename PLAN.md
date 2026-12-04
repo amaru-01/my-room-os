@@ -161,7 +161,7 @@ Note: the "derived secondary" test uses a mood with `secondary` removed. If `--a
 > - New export: `deltaEOk(a, b)`, for Task 13's fidelity check.
 > - When neither label colour reaches 4.5:1, `--accent-pill` moves away from its label colour (darker under white, lighter under near-black) rather than following the scheme direction.
 
-### Task 3: Appearance state, ThemeContext, pre-paint
+### Task 3: Appearance state, ThemeContext, pre-paint ✅
 
 **Files:** `src/theme/moods.ts` (exists from Task 2; extend), `storage.ts`, `prepaint.entry.ts`, `appearanceScript.ts`, `ThemeContext.tsx`, `storage.test.ts`, `ThemeContext.test.tsx`. Modify `vite.config.ts`, `index.html`, `main.tsx`.
 
@@ -177,7 +177,7 @@ Note: the "derived secondary" test uses a mood with `secondary` removed. If `--a
   - `useTheme(): { mood; scheme: Scheme; schemePref: Scheme | null; motionPref: MotionPref; linkStrip; setMood(m); setScheme(s: Scheme); setMotionPref(p); setLinkStrip(b) }`
   - `ThemeProvider({ children, onMoodApplied?: (m: Mood) => void })`, where `onMoodApplied` fires only when `linkStrip` is true.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 test.each([null, '{bad', '{"v":0}', '{"v":1,"mood":{"primary":"red"}}', '{"v":1,"scheme":"blue"}'])(
@@ -195,11 +195,18 @@ test('setScheme writes data-scheme and persists', ...);
 test('OS scheme change is followed only while schemePref is null', ...);
 ```
 
-- [ ] **Step 2:** Run `npx vitest run src/theme` → FAIL.
-- [ ] **Step 3:** Implement storage with per-field validation (keep the valid fields, default the rest). `ThemeProvider` applies in `useLayoutEffect` and listens to the `prefers-color-scheme` media query.
-- [ ] **Step 4:** Implement the `appearanceScript()` Vite plugin. In `transformIndexHtml` it bundles `prepaint.entry.ts` with `esbuild.build({ bundle: true, minify: true, format: 'iife', write: false })` and replaces `<!--appearance-script-->`.
-- [ ] **Step 5:** Run `npx vitest run src/theme` → PASS. Run `npm run build`, then `grep -c "amaru-room-os:appearance:v1" dist/index.html` → `1`.
-- [ ] **Step 6:** Commit `feat(theme): appearance (mood, scheme, motion) + pre-paint`.
+- [x] **Step 2:** Run `npx vitest run src/theme` → FAIL.
+- [x] **Step 3:** Implement storage with per-field validation (keep the valid fields, default the rest). `ThemeProvider` applies in `useLayoutEffect` and listens to the `prefers-color-scheme` media query.
+- [x] **Step 4:** Implement the `appearanceScript()` Vite plugin. In `transformIndexHtml` it bundles `prepaint.entry.ts` with `esbuild.build({ bundle: true, minify: true, format: 'iife', write: false })` and replaces `<!--appearance-script-->`.
+- [x] **Step 5:** Run `npx vitest run src/theme` → PASS. Run `npm run build`, then `grep -c "amaru-room-os:appearance:v1" dist/index.html` → `1`.
+- [x] **Step 6:** Commit `feat(theme): appearance (mood, scheme, motion) + pre-paint`.
+
+> Done (uncommitted; the user commits). What changed from the steps above:
+> - `esbuild` is now a dev dependency; Vite 8 bundles with Rolldown and no longer ships it.
+> - `appearanceScript.ts` is Node-only: `tsconfig.node.json` type-checks it, and `tsconfig.app.json` excludes it.
+> - `applyAppearance`, `resolveScheme`, `PREFERS_LIGHT_QUERY` and `DEFAULT_APPEARANCE` live in `storage.ts` (no React), so the pre-paint bundle shares them.
+> - Storage is written only after a user change. A first visit stays on "follow OS" until the toggle is used.
+> - `src/test/setup.ts` calls `cleanup()` in `afterEach`, because Testing Library can't register auto-cleanup with Vitest globals off.
 
 ### Task 4: Room model, reducer, scenes
 
